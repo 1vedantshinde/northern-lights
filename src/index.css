@@ -1,0 +1,283 @@
+@import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap');
+
+/* --- FONTS --- */
+@font-face {
+    font-family: 'Magda Clean Mono';
+    src: url('/fonts/MagdaCleanMono-Regular.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+/* --- GLOBAL STYLES --- */
+body, html, #root {
+    margin: 0; padding: 0;
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background-color: #000;
+}
+
+.hidden { display: none !important; }
+
+/* --- SELECTION SCREEN --- */
+#selection-screen {
+    display: flex; width: 100%; height: 100%;
+    position: absolute; z-index: 100;
+    font-family: 'Courier Prime', monospace;
+    cursor: crosshair;
+}
+
+.side {
+    flex: 1; display: flex;
+    align-items: center; justify-content: center;
+    transition: all 0.3s ease;
+    font-size: 2rem; letter-spacing: 5px;
+}
+
+#select-machine {
+    background-color: #050505; color: #FFCC00;
+    border-right: 2px solid #333;
+}
+#select-machine:hover { background-color: #111; text-shadow: 0 0 10px #FFCC00; }
+
+#select-samaritan {
+    background-color: #FAFAFA; color: #000;
+    font-family: 'Arial Black', 'Helvetica Neue', sans-serif;
+    font-weight: normal; letter-spacing: 2px;
+}
+#select-samaritan:hover { background-color: #FFF; color: #D30000; }
+
+/* --- BOOT SEQUENCE --- */
+#boot-sequence {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 50; cursor: wait; font-family: 'Courier Prime', monospace;
+}
+#boot-text { font-size: 2rem; }
+
+.machine-blinking-cursor {
+    display: inline-block;
+    width: 15px;
+    height: 2rem;
+    background-color: #FFCC00;
+    animation: machineBlink 1s step-end infinite;
+    vertical-align: bottom;
+    margin-left: 5px;
+}
+
+@keyframes machineBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+/* =========================================
+   THE MACHINE UI 
+   ========================================= */
+#machine-ui {
+    width: 100%; height: 100%;
+    background-color: #000; color: #FFF;
+    font-family: 'Courier Prime', monospace;
+    position: relative;
+    cursor: url('data:image/svg+xml;utf8,<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%23FFCC00" stroke-width="2" xmlns="http://www.w3.org/2000/svg"><path d="M12 2v20M2 12h20"/></svg>') 12 12, crosshair;
+}
+
+#machine-ui ::-webkit-scrollbar { width: 14px; }
+#machine-ui ::-webkit-scrollbar-track { background: #111; border-left: 1px solid #333; }
+#machine-ui ::-webkit-scrollbar-thumb { background: #FFCC00; border: 2px solid #111; }
+
+.machine-scanlines {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+    background-size: 100% 4px, 3px 100%;
+    pointer-events: none; z-index: 10;
+}
+
+.machine-header {
+    position: absolute; top: 20px; left: 20px;
+    color: #FFCC00; font-size: 1.2rem; z-index: 20;
+}
+
+.machine-return {
+    position: absolute; top: 20px; right: 20px;
+    color: #FF0000; border: 1px solid #FF0000;
+    padding: 5px 10px; font-size: 0.9rem;
+    z-index: 20; cursor: pointer; background: rgba(0,0,0,0.8);
+}
+.machine-return:hover { background: #FF0000; color: #000; }
+
+.machine-reticule-bg {
+    border: 2px solid #FFCC00; padding: 20px;
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 300px; height: 300px;
+    pointer-events: none; opacity: 0.2; z-index: 5;
+}
+.machine-reticule-bg::before, .machine-reticule-bg::after {
+    content: ''; position: absolute; background: #000;
+}
+.machine-reticule-bg::before { top: -5px; bottom: -5px; left: 20px; right: 20px; z-index: -1; }
+.machine-reticule-bg::after { left: -5px; right: -5px; top: 20px; bottom: 20px; z-index: -1; }
+
+.machine-data-stream {
+    position: absolute; bottom: 20px; right: 20px;
+    font-size: 0.8rem; text-align: right; color: #0FF;
+    width: 350px; height: 150px;
+    overflow-y: auto; padding-right: 10px;
+    z-index: 20; background: rgba(0,0,0,0.5);
+    border-top: 1px solid #333; pointer-events: none;
+}
+
+@keyframes flashBlink {
+    0%, 49% { opacity: 0; }
+    50%, 100% { opacity: 1; }
+}
+.blink { animation: flashBlink 0.8s infinite; }
+
+.machine-layout {
+    display: flex; height: 100%; width: 100%;
+    padding-top: 80px; padding-bottom: 20px; box-sizing: border-box;
+    position: relative; z-index: 15;
+}
+
+.machine-sidebar {
+    width: 280px; display: flex; flex-direction: column; gap: 10px;
+    padding: 20px; box-sizing: border-box; overflow-y: auto;
+    border-right: 1px solid rgba(255, 204, 0, 0.2);
+}
+
+.machine-nav-btn {
+    background: transparent; border: 1px solid transparent; color: #888;
+    text-align: left; padding: 10px 15px; font-family: 'Courier Prime', monospace;
+    cursor: pointer; text-transform: uppercase; transition: all 0.2s;
+    display: flex; flex-direction: column; gap: 5px;
+}
+.machine-nav-btn:hover { color: #FFF; border-left: 2px solid #FFCC00; background: rgba(255, 204, 0, 0.05); }
+.machine-nav-btn.active { color: #FFCC00; border-left: 2px solid #FFCC00; background: rgba(255, 204, 0, 0.1); }
+.machine-nav-btn .nav-label { font-size: 1.2rem; font-weight: bold; }
+.machine-nav-btn .nav-sub { font-size: 0.75rem; color: #555; }
+.machine-nav-btn.active .nav-sub { color: #AA8800; }
+.machine-nav-btn.active .nav-label::before { content: '> '; color: #FFCC00; }
+
+.machine-content {
+    flex: 1; display: flex; flex-direction: column;
+    padding: 20px 40px; box-sizing: border-box; overflow-y: auto;
+}
+
+/* =========================================
+   SAMARITAN UI 
+   ========================================= */
+:root {
+    --bg: #FFFFFF;
+    --fg: #000000;
+    --samaritan-red: #D30000;
+    --font-main: 'Arial Black', 'Helvetica Neue', sans-serif;
+}
+
+#samaritan-ui {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-main);
+    height: 100%; width: 100%;
+    display: flex; flex-direction: column;
+    text-transform: uppercase;
+    cursor: none; user-select: none; position: relative;
+    overflow: hidden;
+}
+
+#samaritan-ui * { cursor: none; }
+
+.samaritan-abort {
+    position: absolute; top: 30px; right: 30px;
+    font-family: var(--font-main); font-size: 1rem;
+    color: var(--fg); background: transparent;
+    border: 2px solid var(--fg); padding: 5px 15px;
+    z-index: 20; transition: all 0.2s;
+}
+.samaritan-abort:hover {
+    background: var(--samaritan-red); color: var(--bg);
+    border-color: var(--samaritan-red);
+}
+
+#samaritan-ui ::-webkit-scrollbar { width: 8px; }
+#samaritan-ui ::-webkit-scrollbar-track { background: var(--bg); border-left: 1px solid #EEE; }
+#samaritan-ui ::-webkit-scrollbar-thumb { background: var(--samaritan-red); border-radius: 0; }
+
+#cursor-triangle {
+    position: fixed; top: 0; left: 0; width: 0; height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-bottom: 18px solid var(--samaritan-red);
+    transform: translate(-50%, -50%);
+    pointer-events: none; z-index: 9999;
+    transition: border-bottom-color 0.2s, transform 0.1s ease-out;
+}
+
+.cursor-active {
+    border-bottom-color: var(--fg) !important;
+    transform: translate(-50%, -50%) scale(1.5) !important;
+}
+
+.samaritan-layout {
+    display: flex; height: 100%; width: 100%;
+    padding-top: 80px; padding-bottom: 60px; box-sizing: border-box;
+}
+
+.samaritan-sidebar {
+    width: 300px; display: flex; flex-direction: column; gap: 20px;
+    padding: 40px 30px; box-sizing: border-box; overflow-y: auto;
+    border-right: 2px solid #EEE;
+}
+
+.samaritan-nav-btn {
+    background: transparent; border: 2px solid transparent; color: #AAA;
+    text-align: left; padding: 15px 20px; font-family: var(--font-main);
+    cursor: none; text-transform: uppercase; transition: all 0.2s;
+    display: flex; flex-direction: column; gap: 5px;
+}
+.samaritan-nav-btn:hover { color: var(--fg); border: 2px solid var(--fg); }
+.samaritan-nav-btn.active { color: var(--bg); background: var(--fg); border: 2px solid var(--fg); }
+.samaritan-nav-btn .nav-label { font-size: 1.4rem; letter-spacing: 1px; }
+.samaritan-nav-btn .nav-sub { font-size: 0.8rem; font-family: 'Courier New', Courier, monospace; font-weight: bold; color: #888; }
+.samaritan-nav-btn.active .nav-sub { color: #CCC; }
+.samaritan-nav-btn.active .nav-label::before { content: '► '; color: var(--samaritan-red); }
+
+.samaritan-content {
+    flex: 1; display: flex; flex-direction: column;
+    padding: 40px 60px; box-sizing: border-box; overflow-y: auto;
+}
+
+#status-line {
+    position: absolute; bottom: 30px; left: 30px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.8rem; font-weight: bold; color: var(--samaritan-red);
+    display: flex; align-items: center; gap: 10px; z-index: 20;
+}
+
+.blinking-dot {
+    width: 10px; height: 10px;
+    background-color: var(--samaritan-red);
+    animation: blink 1s infinite;
+}
+
+@keyframes blink { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }
+
+/* Shared Component Overrides */
+input, textarea {
+    background: transparent; border: 1px solid #333; color: inherit;
+    font-family: inherit; padding: 10px; outline: none; width: 100%; box-sizing: border-box;
+}
+#machine-ui input, #machine-ui textarea {
+    border: 1px solid #FFCC00; color: #FFF; background: rgba(0,0,0,0.5);
+}
+#machine-ui input:focus, #machine-ui textarea:focus { border-color: #0FF; }
+
+#samaritan-ui input, #samaritan-ui textarea {
+    border: 2px solid var(--fg); color: var(--fg); background: var(--bg);
+    font-family: 'Courier New', Courier, monospace; font-weight: bold; font-size: 1rem;
+    cursor: none;
+}
+#samaritan-ui input:focus, #samaritan-ui textarea:focus { border-color: var(--samaritan-red); }
+
+button {
+    font-family: inherit; cursor: pointer;
+}
+#samaritan-ui button { cursor: none; }
